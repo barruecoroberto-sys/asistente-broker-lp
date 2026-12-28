@@ -10,6 +10,12 @@
 </head>
 <body>
   <main>
+    <nav id="nav" aria-label="Secciones" hidden>
+      <a id="nav-list" href="#propiedades">Propiedades</a>
+      <a id="nav-profile" href="#perfil">Mi perfil</a>
+      <button type="button" class="link" data-logout>Salir</button>
+    </nav>
+
     <p id="status" role="status">Cargando…</p>
 
     <section id="view-login" hidden>
@@ -43,10 +49,7 @@
     </section>
 
     <section id="view-profile" hidden>
-      <header>
-        <h1>Mi perfil</h1>
-        <button type="button" class="link" data-logout>Salir</button>
-      </header>
+      <h1>Mi perfil</h1>
       <form id="profile-form" novalidate>
         <label for="nombre">Nombre</label>
         <input id="nombre" autocomplete="name" maxlength="100" aria-describedby="error-nombre">
@@ -78,6 +81,90 @@
         <p class="error" id="error-zonas"></p>
 
         <button type="submit" id="save">Guardar</button>
+      </form>
+    </section>
+
+    <section id="view-list" hidden>
+      <h1>Mis propiedades</h1>
+      <a class="button" href="#propiedad/nueva">Agregar propiedad</a>
+      <p id="property-empty" hidden>Todavía no cargaste propiedades.</p>
+      <ul id="property-list"></ul>
+    </section>
+
+    <section id="view-property" hidden>
+      <h1 id="property-title">Nueva propiedad</h1>
+      <form id="property-form" novalidate>
+        <label for="direccion">Dirección</label>
+        <input id="direccion" maxlength="150" autocomplete="off" aria-describedby="error-direccion">
+        <p class="error" id="error-direccion"></p>
+        <label for="barrio">Barrio</label>
+        <input id="barrio" maxlength="60" autocomplete="off" aria-describedby="error-barrio">
+        <p class="error" id="error-barrio"></p>
+        <div class="pair">
+          <div>
+            <label for="tipo">Tipo</label>
+            <select id="tipo" aria-describedby="error-tipo"></select>
+            <p class="error" id="error-tipo"></p>
+          </div>
+          <div>
+            <label for="operacion">Operación</label>
+            <select id="operacion" aria-describedby="error-operacion"></select>
+            <p class="error" id="error-operacion"></p>
+          </div>
+        </div>
+
+        <div class="pair price">
+          <div>
+            <label for="moneda">Moneda</label>
+            <select id="moneda"></select>
+          </div>
+          <div>
+            <label for="precio">Precio</label>
+            <input id="precio" inputmode="numeric" placeholder="120.000" aria-describedby="error-precio">
+            <p class="error" id="error-precio"></p>
+          </div>
+        </div>
+
+        <label for="estado">Estado</label>
+        <select id="estado" aria-describedby="error-estado"></select>
+        <p class="error" id="error-estado"></p>
+
+        <h2>Datos opcionales</h2>
+        <div class="pair">
+          <div>
+            <label for="m2">Superficie (m²)</label>
+            <input id="m2" inputmode="decimal" aria-describedby="error-m2">
+            <p class="error" id="error-m2"></p>
+          </div>
+          <div>
+            <label for="ambientes">Ambientes</label>
+            <input id="ambientes" inputmode="numeric" aria-describedby="error-ambientes">
+            <p class="error" id="error-ambientes"></p>
+          </div>
+          <div>
+            <label for="dormitorios">Dormitorios</label>
+            <input id="dormitorios" inputmode="numeric" aria-describedby="error-dormitorios">
+            <p class="error" id="error-dormitorios"></p>
+          </div>
+          <div>
+            <label for="banos">Baños</label>
+            <input id="banos" inputmode="numeric" aria-describedby="error-banos">
+            <p class="error" id="error-banos"></p>
+          </div>
+        </div>
+
+        <label for="descripcion">Descripción</label>
+        <textarea id="descripcion" rows="5" maxlength="5000" aria-describedby="error-descripcion"></textarea>
+        <p class="error" id="error-descripcion"></p>
+
+        <label for="fotos">Fotos (hasta 15)</label>
+        <input id="fotos" type="file" accept="image/*" multiple aria-describedby="error-fotos">
+        <p class="error" id="error-fotos" role="status"></p>
+        <ul id="photo-list"></ul>
+
+        <button type="submit" id="property-save">Guardar</button>
+        <a class="button secondary" href="#propiedades">Volver sin guardar</a>
+        <button type="button" id="property-delete" class="link danger" hidden>Borrar propiedad</button>
       </form>
     </section>
 

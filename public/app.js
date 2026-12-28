@@ -4,9 +4,12 @@ import {
   onAuthStateChanged, sendEmailVerification, sendPasswordResetEmail,
   signInWithEmailAndPassword, signInWithPopup, signOut,
 } from '/vendor/firebase-auth.js';
+import { shrinkImage } from './images.js';
+import { setupProperties } from './properties.js';
 
 const $ = (id) => document.getElementById(id);
-const VIEWS = ['login', 'verify', 'blocked', 'profile'];
+const VIEWS = ['login', 'verify', 'blocked', 'profile', 'list', 'property'];
+const PRIVATE_VIEWS = ['profile', 'list', 'property'];
 const FIELDS = ['nombre', 'matricula', 'whatsapp', 'logo', 'colores', 'zonas'];
 const DEFAULT_COLORS = { principal: '#1f4e5f', secundario: '#d98e32' };
 const MAX_LOGO_CHARS = 300_000;
@@ -14,6 +17,9 @@ const MAX_LOGO_CHARS = 300_000;
 let auth;
 let creating = false;
 let logo = '';
+// Adentro = con sesión y perfil leído. Recién ahí valen las direcciones con #.
+let inside = false;
+let routeCount = 0;
 
 const AUTH_ERRORS = {
   'auth/email-already-in-use': 'Ese mail ya tiene cuenta. Tocá "Ya tengo cuenta" o entrá con Google.',
@@ -36,6 +42,9 @@ function notify(message = '', bad = false) {
 function show(view) {
   $('status').hidden = true;
   for (const name of VIEWS) $(`view-${name}`).hidden = name !== view;
+  $('nav').hidden = !PRIVATE_VIEWS.includes(view);
+  $('nav-list').ariaCurrent = view === 'list' ? 'page' : null;
+  $('nav-profile').ariaCurrent = view === 'profile' ? 'page' : null;
 }
 
 // Evita toques dobles y muestra cualquier error en pantalla.
@@ -52,14 +61,15 @@ async function run(button, action) {
   }
 }
 
-async function api(method, body) {
+async function api(method, path, body) {
   const token = await auth.currentUser.getIdToken();
   let response;
   try {
-    response = await fetch('/api/profile', {
+    const isFile = body instanceof Blob;
+    response = await fetch(path, {
       method,
-      headers: { Authorization: `Bearer ${token}`, ...(body && { 'Content-Type': 'application/json' }) },
-      body: body && JSON.stringify(body),
+      headers: { Authorization: `Bearer ${token}`, ...(body && { 'Content-Type': isFile ? body.type : 'application/json' }) },
+      body: body && !isFile ? JSON.stringify(body) : body,
     });
   } catch {
     throw Object.assign(new Error('sin conexión'), { friendly: 'No hay conexión. Probá de nuevo.' });
@@ -70,7 +80,7 @@ async function api(method, body) {
       apiCode: data.code, fields: data.errors, friendly: data.message ?? 'Algo falló. Probá de nuevo.',
     });
   }
-  return data.profile;
+  return data;
 }
 
 function showErrors(errors = {}) {
@@ -102,13 +112,42 @@ function fillProfile(profile) {
   showErrors();
 }
 
-async function openProfile() {
+// Va a otra pantalla y espera a que abra: hasta entonces el botón que la pidió
+// sigue desactivado y un segundo toque no guarda dos veces.
+async function go(hash, notice) {
+  history.pushState(null, '', `#${hash}`);
+  await route(notice);
+}
+
+async function route(notice = '') {
+  if (!inside) return;
+  routeCount += 1;
+  const current = routeCount;
+  const isCurrent = () => inside && current === routeCount;
+  notify();
+  try {
+    if (location.hash === '#perfil') show('profile');
+    else await properties.open(location.hash.slice(1), isCurrent);
+    if (!isCurrent()) return;
+    window.scrollTo(0, 0);
+    notify(notice);
+  } catch (error) {
+    if (!isCurrent()) return;
+    show('list');
+    const problem = error.friendly ?? AUTH_ERRORS[error.code] ?? 'Algo falló. Probá de nuevo.';
+    notify(`${notice} ${problem}`.trim(), true);
+  }
+}
+
+async function enter() {
   const { currentUser } = auth;
   try {
-    const profile = await api('GET');
+    const { profile } = await api('GET', '/api/profile');
     if (auth.currentUser !== currentUser) return;
     fillProfile(profile);
-    show('profile');
+    inside = true;
+    if (!profile) history.replaceState(null, '', '#perfil');
+    await route();
   } catch (error) {
     if (auth.currentUser !== currentUser) return;
     if (error.apiCode === 'mail-sin-confirmar') {
@@ -121,27 +160,11 @@ async function openProfile() {
   }
 }
 
-async function shrinkLogo(file) {
-  const url = URL.createObjectURL(file);
-  try {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
-    for (const side of [512, 384, 256]) {
-      const scale = Math.min(1, side / Math.max(image.naturalWidth, image.naturalHeight));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-      // PNG conserva el fondo transparente.
-      const data = canvas.toDataURL('image/png');
-      if (data.length <= MAX_LOGO_CHARS) return data;
-    }
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-  throw new Error('logo muy pesado');
-}
+// PNG conserva el fondo transparente.
+const shrinkLogo = (file) => shrinkImage(file, [[512], [384], [256]], (canvas) => {
+  const data = canvas.toDataURL('image/png');
+  return data.length <= MAX_LOGO_CHARS ? data : null;
+});
 
 function setMode(isCreating) {
   creating = isCreating;
@@ -191,7 +214,7 @@ $('verify-done').addEventListener('click', (event) => run(event.currentTarget, a
     throw Object.assign(new Error('sin confirmar'), { friendly: 'Todavía no figura confirmado. Abrí el enlace del mail.' });
   }
   await auth.currentUser.getIdToken(true);
-  await openProfile();
+  await enter();
 }));
 
 $('verify-resend').addEventListener('click', (event) => run(event.currentTarget, async () => {
@@ -199,7 +222,7 @@ $('verify-resend').addEventListener('click', (event) => run(event.currentTarget,
   notify('Te lo mandamos de nuevo. Fijate también en spam.');
 }));
 
-$('retry').addEventListener('click', (event) => run(event.currentTarget, openProfile));
+$('retry').addEventListener('click', (event) => run(event.currentTarget, enter));
 
 for (const button of document.querySelectorAll('[data-logout]')) {
   button.addEventListener('click', () => run(button, () => signOut(auth)));
@@ -227,14 +250,15 @@ $('profile-form').addEventListener('submit', (event) => {
   run($('save'), async () => {
     showErrors();
     try {
-      fillProfile(await api('PUT', {
+      const { profile } = await api('PUT', '/api/profile', {
         nombre: $('nombre').value,
         matricula: $('matricula').value,
         whatsapp: $('whatsapp').value,
         logo,
         colores: { principal: $('color-principal').value, secundario: $('color-secundario').value },
         zonas: $('zonas').value.split(/[\n,]/),
-      }));
+      });
+      fillProfile(profile);
       notify('Perfil guardado.');
     } catch (error) {
       showErrors(error.fields);
@@ -242,6 +266,9 @@ $('profile-form').addEventListener('submit', (event) => {
     }
   });
 });
+
+const properties = setupProperties({ api, run, show, go });
+window.addEventListener('hashchange', () => route());
 
 try {
   const response = await fetch('/api/config');
@@ -252,11 +279,14 @@ try {
   if (config.authEmulator) connectAuthEmulator(auth, `http://${config.authEmulator}`, { disableWarnings: true });
   onAuthStateChanged(auth, (user) => {
     if (user) {
-      openProfile();
+      enter();
       return;
     }
     // Al salir no queda nada del perfil ni la contraseña en la pantalla.
+    inside = false;
     fillProfile(null);
+    properties.reset();
+    history.replaceState(null, '', location.pathname);
     $('login-form').reset();
     setMode(false);
     show('login');

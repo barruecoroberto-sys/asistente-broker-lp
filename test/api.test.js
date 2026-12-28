@@ -39,8 +39,6 @@ const perfil = {
 
 let uno, dos, ajeno, sinConfirmar;
 before(async () => {
-  await fetch(`http://${authHost}/emulator/v1/projects/${projectId}/accounts`, { method: 'DELETE' });
-  await fetch(`http://${dbHost}/emulator/v1/projects/${projectId}/databases/(default)/documents`, { method: 'DELETE' });
   uno = await signUp('uno@example.com');
   dos = await signUp('dos@example.com');
   ajeno = await signUp('ajeno@example.com');

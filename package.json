@@ -12,6 +12,7 @@
     "build": "node scripts/build.js"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
     "firebase": "^13.5.1",
     "firebase-admin": "^14.7.0"
   },
