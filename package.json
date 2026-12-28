@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "firebase emulators:exec --project demo-asistente-broker --only auth,firestore \"node --env-file=.env.example scripts/dev.js\"",
-    "test": "firebase emulators:exec --project demo-asistente-broker --only auth,firestore \"node --test test/*.test.js\"",
+    "test": "firebase emulators:exec --project demo-asistente-broker --only auth,firestore \"node --no-experimental-require-module --test test/*.test.js\"",
     "build": "node scripts/build.js"
   },
   "dependencies": {
@@ -19,5 +19,10 @@
   },
   "devDependencies": {
     "firebase-tools": "^16.0.1"
+  },
+  "overrides": {
+    "firebase-admin": {
+      "jwks-rsa": "^3.2.2"
+    }
   }
 }
