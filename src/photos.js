@@ -13,7 +13,15 @@ export async function savePhoto(userId, bytes) {
   return id;
 }
 
-export const readPhoto = (id) => store().get(id, { type: 'arrayBuffer' });
+// { data, metadata: { userId } }, o null si no existe.
+export const readPhoto = (id) => store().getWithMetadata(id, { type: 'arrayBuffer' });
+
+// Se ve sin sesión si está en alguna propiedad del broker que no esté pausada.
+export async function isPublicPhoto(db, userId, id) {
+  const { docs } = await db.collection('users').doc(userId).collection('properties')
+    .where('fotos', 'array-contains', id).select('estado').get();
+  return docs.some((doc) => doc.data().estado !== 'pausada');
+}
 
 export async function ownsPhotos(userId, ids) {
   const found = await Promise.all(ids.map((id) => store().getMetadata(id)));

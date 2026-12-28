@@ -36,7 +36,7 @@ async function upload(token, body = jpeg) {
   const response = await photos(request('/api/photos', 'POST', token, body));
   return { status: response.status, ...(await response.json()) };
 }
-const view = (id) => photos(request(`/api/photos/${id}`, 'GET'));
+const view = (id, token) => photos(request(`/api/photos/${id}`, 'GET', token));
 
 const casa = {
   direccion: 'Calle 10 1234', barrio: 'City Bell', tipo: 'casa', operacion: 'venta', precio: '120.000', moneda: 'USD', estado: 'disponible',
@@ -85,6 +85,25 @@ test('un broker no ve ni toca lo de otro', async () => {
   assert.equal((await call('DELETE', beto, id)).status, 404);
   assert.ok((await call('POST', beto, '', { ...casa, fotos: [foto] })).body.errors.fotos);
   assert.equal((await view(foto)).status, 200);
+});
+
+test('la foto de una propiedad pausada la ve solo su broker', async () => {
+  const foto = (await upload(ana)).id;
+  const statuses = async () => [(await view(foto)).status, (await view(foto, beto)).status, (await view(foto, ana)).status];
+  assert.deepEqual(await statuses(), [404, 404, 200], 'subida y sin guardar');
+
+  const { id } = (await call('POST', ana, '', { ...casa, fotos: [foto] })).body.property;
+  for (const [estado, expected] of Object.entries({
+    disponible: [200, 200, 200], reservada: [200, 200, 200], pausada: [404, 404, 200], cerrada: [200, 200, 200],
+  })) {
+    assert.equal((await call('PUT', ana, id, { ...casa, estado, fotos: [foto] })).status, 200);
+    assert.deepEqual(await statuses(), expected, estado);
+  }
+  assert.match((await view(foto)).headers.get('cache-control'), /^private/);
+
+  await call('PUT', ana, id, { ...casa, estado: 'pausada', fotos: [foto] });
+  assert.equal((await view(foto, 'falso')).status, 401);
+  assert.equal((await view(foto, ana)).headers.get('cache-control'), 'no-store');
 });
 
 test('rechaza datos, fotos y direcciones inválidos', async () => {

@@ -19,7 +19,7 @@ Orden: F1 → F2 → F3 → F5 → F4 → F6 → F7 → F8 → F9. Una por sesi�
   - Definido: logo achicado dentro del perfil; solo entran mails autorizados; "Olvidé mi contraseña"; dos colores; zonas en texto libre; obligatorios nombre y WhatsApp; sin matrícula, porque no todos los brokers tienen.
 - ~~**F2. Propiedades**~~ ✅: ficha (dirección, barrio, tipo, operación, precio, m², ambientes, dormitorios, baños, descripción, fotos, estado).
   - Aceptación: desde el celu carga una propiedad con fotos, la edita, sale, vuelve a entrar y la ve igual.
-  - Definido: precio en USD o pesos; hasta 15 fotos, la primera es la portada; una foto la ve quien tenga su enlace; obligatorios dirección, barrio, tipo, operación y precio.
+  - Definido: precio en USD o pesos; hasta 15 fotos, la primera es la portada; una foto la ve quien tenga su enlace, salvo que la propiedad esté pausada; obligatorios dirección, barrio, tipo, operación y precio.
   - Tipo: casa, departamento, PH, terreno, local, oficina, otro. Operación: venta, alquiler. Estado: disponible, reservada, cerrada, pausada.
 - ~~**F3. Página pública**~~ ✅ de la propiedad con botón wa.me.
   - Definido: dirección `/p/{broker}/{propiedad}`, con la marca del broker; una propiedad pausada no se ve; reservada o cerrada se ve con ese cartel.

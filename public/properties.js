@@ -11,7 +11,7 @@ const NUMBERS = ['precio', 'm2', 'ambientes', 'dormitorios', 'banos'];
 const DEFAULTS = { estado: 'disponible', moneda: 'USD' };
 const MAX_PHOTO_BYTES = 1.5 * 1024 * 1024;
 
-const photoUrl = (id) => `/api/photos/${id}`;
+const savedPhoto = ({ estado }, id) => ({ id, url: `/api/photos/${id}`, paused: estado === 'pausada' });
 const formatNumber = (value) => (value ?? '') === '' ? '' : format(value);
 
 const shrinkPhoto = (file) => shrinkImage(file, [[1600, 0.82], [1600, 0.6], [1200, 0.5]], async (canvas, quality) => {
@@ -24,6 +24,18 @@ export function setupProperties({ api, run, show, go }) {
   let editing = null;
   // Cada foto es { id, url } si ya está subida, o { blob, url } si falta subirla.
   let photos = [];
+  // Las fotos de una propiedad pausada se piden con la sesión, una sola vez.
+  const privateUrls = new Map();
+
+  function photoImage({ id, url, paused }, attributes) {
+    if (!paused) return element('img', { src: url, ...attributes });
+    const image = element('img', attributes);
+    if (!privateUrls.has(id)) {
+      privateUrls.set(id, api('GET', url).then((blob) => URL.createObjectURL(blob)));
+    }
+    privateUrls.get(id).then((src) => { image.src = src; }, () => privateUrls.delete(id));
+    return image;
+  }
 
   for (const [id, options] of [['tipo', TIPOS], ['operacion', OPERACIONES], ['estado', ESTADOS], ['moneda', MONEDAS]]) {
     $(id).append(...Object.entries(options).map(([value, label]) => new Option(label, value)));
@@ -36,7 +48,7 @@ export function setupProperties({ api, run, show, go }) {
       return element('li', {}, element(
         'a', { href: `#propiedad/${property.id}` },
         cover
-          ? element('img', { src: photoUrl(cover), alt: '', loading: 'lazy' })
+          ? photoImage(savedPhoto(property, cover), { alt: '', loading: 'lazy' })
           : element('span', { className: 'no-photo', textContent: 'Sin fotos' }),
         element(
           'span', {},
@@ -67,7 +79,7 @@ export function setupProperties({ api, run, show, go }) {
       });
       return element(
         'li', {},
-        element('img', { src: photo.url, alt: `Foto ${index + 1}` }),
+        photoImage(photo, { alt: `Foto ${index + 1}` }),
         index ? cover : element('strong', { textContent: 'Portada' }),
         remove,
       );
@@ -94,7 +106,7 @@ export function setupProperties({ api, run, show, go }) {
       $(field).value = NUMBERS.includes(field) ? formatNumber(values[field]) : values[field] ?? '';
     }
     for (const photo of photos) if (photo.blob) URL.revokeObjectURL(photo.url);
-    photos = (property?.fotos ?? []).map((id) => ({ id, url: photoUrl(id) }));
+    photos = (property?.fotos ?? []).map((id) => savedPhoto(property, id));
     $('fotos').value = '';
     renderPhotos();
     showErrors();

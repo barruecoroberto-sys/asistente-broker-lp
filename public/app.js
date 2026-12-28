@@ -84,7 +84,7 @@ async function api(method, path, body) {
   } catch {
     throw Object.assign(new Error('sin conexión'), { friendly: 'No hay conexión. Probá de nuevo.' });
   }
-  if (response.ok && response.headers.get('content-type') === 'application/pdf') return response.blob();
+  if (response.ok && ['application/pdf', 'image/jpeg'].includes(response.headers.get('content-type'))) return response.blob();
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw Object.assign(new Error(data.code), {
