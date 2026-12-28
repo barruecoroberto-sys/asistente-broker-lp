@@ -35,6 +35,9 @@ Orden: F1 → F2 → F3 → F5 → F4 → F6 → F7 → F8 → F9. Una por sesi�
 - **F9. Informe de zona** mensual PDF, "precios publicados, no es una tasación" (programada; falta probarla desde el celu).
   - Definido: usa los rangos de F7 y las propiedades disponibles del broker en la zona.
 
+### Extra pedido por el usuario
+- **Instalable desde Chrome** (programada; falta probarla desde el celu): el broker la agrega a la pantalla de inicio. Sin Play Store ni App Store, y sin uso sin conexión.
+
 ## Modelo de datos
 ```
 users/{userId}: nombre, logo, colores, whatsapp, zonas

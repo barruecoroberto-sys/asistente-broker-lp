@@ -14,7 +14,7 @@ const functions = await Promise.all((await readdir(functionsDir)).map((name) => 
 const routes = functions.flatMap((fn) => [fn.config.path].flat().map((path) => ({
   pattern: new RegExp(`^${path.replace(/:\w+/g, '[^/]+')}$`), methods: [fn.config.method].flat(), run: fn.default,
 })));
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
 createServer(async (req, res) => {
   try {
