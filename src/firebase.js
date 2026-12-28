@@ -8,20 +8,27 @@ export function requireEnv(name) {
   return value;
 }
 
+// El archivo JSON que da Firebase, pegado entero. No existe en la prueba local.
+function serviceAccount() {
+  const value = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (!value) return null;
+  try {
+    return JSON.parse(value);
+  } catch {
+    // Sin el error original: puede citar parte de la clave.
+    throw new Error('FIREBASE_SERVICE_ACCOUNT no es el archivo JSON completo.');
+  }
+}
+
+export const getProjectId = () => serviceAccount()?.project_id ?? requireEnv('FIREBASE_PROJECT_ID');
+
 // Se conecta en el primer pedido y se reusa mientras la función siga viva.
 export function getFirebase() {
   if (!getApps().length) {
-    const projectId = requireEnv('FIREBASE_PROJECT_ID');
     const simulated = process.env.FIREBASE_AUTH_EMULATOR_HOST && process.env.FIRESTORE_EMULATOR_HOST;
-    initializeApp(simulated ? { projectId } : {
-      projectId,
-      credential: cert({
-        projectId,
-        clientEmail: requireEnv('FIREBASE_CLIENT_EMAIL'),
-        // Al copiarla del JSON, los saltos de línea quedan escritos como \n.
-        privateKey: requireEnv('FIREBASE_PRIVATE_KEY').replace(/\\n/g, '\n'),
-      }),
-    });
+    initializeApp(simulated
+      ? { projectId: getProjectId() }
+      : { projectId: getProjectId(), credential: cert(serviceAccount() ?? requireEnv('FIREBASE_SERVICE_ACCOUNT')) });
   }
   return { auth: getAuth(), db: getFirestore() };
 }

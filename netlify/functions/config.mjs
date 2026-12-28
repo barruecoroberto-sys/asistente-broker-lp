@@ -1,11 +1,11 @@
-import { requireEnv } from '../../src/firebase.js';
+import { getProjectId, requireEnv } from '../../src/firebase.js';
 
 // Datos públicos que el navegador necesita para iniciar sesión con Firebase.
 export default async () => Response.json({
   firebase: {
-    projectId: requireEnv('FIREBASE_PROJECT_ID'),
+    projectId: getProjectId(),
     apiKey: requireEnv('FIREBASE_API_KEY'),
-    authDomain: requireEnv('FIREBASE_AUTH_DOMAIN'),
+    authDomain: `${getProjectId()}.firebaseapp.com`,
   },
   // Solo existe en la prueba local con Firebase simulado.
   authEmulator: process.env.FIREBASE_AUTH_EMULATOR_HOST ?? null,

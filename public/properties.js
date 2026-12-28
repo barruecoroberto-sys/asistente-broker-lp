@@ -1,9 +1,10 @@
 import { shrinkImage } from './images.js';
+import { $, element, friendlyError } from './ui.js';
+import { formatNumber as format, formatPrice } from '/vendor/format.js';
 import {
   ESTADOS, MAX_FOTOS, MONEDAS, OPERACIONES, TIPOS, validateProperty,
 } from '/vendor/property.js';
 
-const $ = (id) => document.getElementById(id);
 const FIELDS = ['direccion', 'barrio', 'tipo', 'operacion', 'estado', 'precio', 'm2',
   'ambientes', 'dormitorios', 'banos', 'descripcion'];
 const NUMBERS = ['precio', 'm2', 'ambientes', 'dormitorios', 'banos'];
@@ -11,14 +12,7 @@ const DEFAULTS = { estado: 'disponible', moneda: 'USD' };
 const MAX_PHOTO_BYTES = 1.5 * 1024 * 1024;
 
 const photoUrl = (id) => `/api/photos/${id}`;
-const formatNumber = (value) => (value ?? '') === '' ? '' : value.toLocaleString('es-AR');
-const formatPrice = ({ precio, moneda }) => `${moneda === 'USD' ? 'USD' : '$'} ${formatNumber(precio)}`;
-
-function element(tag, properties, ...children) {
-  const node = Object.assign(document.createElement(tag), properties);
-  node.append(...children);
-  return node;
-}
+const formatNumber = (value) => (value ?? '') === '' ? '' : format(value);
 
 const shrinkPhoto = (file) => shrinkImage(file, [[1600, 0.82], [1600, 0.6], [1200, 0.5]], async (canvas, quality) => {
   const blob = await new Promise((resolve) => { canvas.toBlob(resolve, 'image/jpeg', quality); });
@@ -93,6 +87,8 @@ export function setupProperties({ api, run, show, go }) {
     editing = property?.id ?? null;
     $('property-title').textContent = editing ? 'Editar propiedad' : 'Nueva propiedad';
     $('property-delete').hidden = !editing;
+    $('property-share').hidden = !editing;
+    $('property-share').href = `#propiedad/${editing}/mandar`;
     const values = property ?? DEFAULTS;
     for (const field of [...FIELDS, 'moneda']) {
       $(field).value = NUMBERS.includes(field) ? formatNumber(values[field]) : values[field] ?? '';
@@ -143,7 +139,7 @@ export function setupProperties({ api, run, show, go }) {
     // Se revisa antes de subir fotos, para no subirlas en vano.
     const { errors } = validateProperty(values);
     showErrors(errors);
-    if (errors) throw Object.assign(new Error('datos'), { friendly: 'Revisá los datos marcados.' });
+    if (errors) throw friendlyError('Revisá los datos marcados.');
 
     const pending = target.filter((photo) => photo.blob);
     for (const [index, photo] of pending.entries()) {
@@ -181,6 +177,8 @@ export function setupProperties({ api, run, show, go }) {
   });
 
   return {
+    pattern: /^propiedad/,
+    home: 'list',
     // `isCurrent` avisa si mientras cargaba el broker se fue a otra pantalla.
     async open(hash, isCurrent) {
       const id = /^propiedad\/(\w+)$/.exec(hash)?.[1];
@@ -200,13 +198,7 @@ export function setupProperties({ api, run, show, go }) {
       }
       renderList();
       show('list');
-      if (id) throw Object.assign(new Error('no existe'), { friendly: 'Esa propiedad ya no existe.' });
-    },
-    reset() {
-      list = [];
-      renderList();
-      $('property-empty').hidden = true;
-      fillForm(null);
+      if (id) throw friendlyError('Esa propiedad ya no existe.');
     },
   };
 }

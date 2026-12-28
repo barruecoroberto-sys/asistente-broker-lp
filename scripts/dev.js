@@ -1,19 +1,17 @@
 // Servidor para la prueba local: hace lo que en producción hace Netlify.
 import './build.js';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname } from 'node:path';
-import * as config from '../netlify/functions/config.mjs';
-import * as photos from '../netlify/functions/photos.mjs';
-import * as profile from '../netlify/functions/profile.mjs';
-import * as properties from '../netlify/functions/properties.mjs';
 import { startLocalBlobs } from './local-blobs.js';
 
 await startLocalBlobs();
 
 const port = Number(process.env.PORT ?? 3000);
 const publicDir = new URL('../public/', import.meta.url);
-const routes = [config, photos, profile, properties].flatMap((fn) => [fn.config.path].flat().map((path) => ({
+const functionsDir = new URL('../netlify/functions/', import.meta.url);
+const functions = await Promise.all((await readdir(functionsDir)).map((name) => import(new URL(name, functionsDir))));
+const routes = functions.flatMap((fn) => [fn.config.path].flat().map((path) => ({
   pattern: new RegExp(`^${path.replace(/:\w+/g, '[^/]+')}$`), methods: [fn.config.method].flat(), run: fn.default,
 })));
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript' };

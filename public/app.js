@@ -5,11 +5,19 @@ import {
   signInWithEmailAndPassword, signInWithPopup, signOut,
 } from '/vendor/firebase-auth.js';
 import { shrinkImage } from './images.js';
+import { setupContacts } from './contacts.js';
 import { setupProperties } from './properties.js';
+import { setupShare } from './share.js';
+import { $ } from './ui.js';
+import { setupZones } from './zones.js';
 
-const $ = (id) => document.getElementById(id);
-const VIEWS = ['login', 'verify', 'blocked', 'profile', 'list', 'property'];
-const PRIVATE_VIEWS = ['profile', 'list', 'property'];
+// Pantallas con sesión y la sección del menú que marcan.
+const SECTIONS = {
+  list: 'nav-list', property: 'nav-list', share: 'nav-list',
+  contacts: 'nav-contacts', contact: 'nav-contacts', search: 'nav-contacts',
+  zones: 'nav-zones', zone: 'nav-zones', profile: 'nav-profile',
+};
+const VIEWS = ['login', 'verify', 'blocked', ...Object.keys(SECTIONS)];
 const FIELDS = ['nombre', 'matricula', 'whatsapp', 'logo', 'colores', 'zonas'];
 const DEFAULT_COLORS = { principal: '#1f4e5f', secundario: '#d98e32' };
 const MAX_LOGO_CHARS = 300_000;
@@ -17,6 +25,7 @@ const MAX_LOGO_CHARS = 300_000;
 let auth;
 let creating = false;
 let logo = '';
+let savedProfile = null;
 // Adentro = con sesión y perfil leído. Recién ahí valen las direcciones con #.
 let inside = false;
 let routeCount = 0;
@@ -42,9 +51,8 @@ function notify(message = '', bad = false) {
 function show(view) {
   $('status').hidden = true;
   for (const name of VIEWS) $(`view-${name}`).hidden = name !== view;
-  $('nav').hidden = !PRIVATE_VIEWS.includes(view);
-  $('nav-list').ariaCurrent = view === 'list' ? 'page' : null;
-  $('nav-profile').ariaCurrent = view === 'profile' ? 'page' : null;
+  $('nav').hidden = !SECTIONS[view];
+  for (const id of new Set(Object.values(SECTIONS))) $(id).ariaCurrent = SECTIONS[view] === id ? 'page' : null;
 }
 
 // Evita toques dobles y muestra cualquier error en pantalla.
@@ -74,6 +82,7 @@ async function api(method, path, body) {
   } catch {
     throw Object.assign(new Error('sin conexión'), { friendly: 'No hay conexión. Probá de nuevo.' });
   }
+  if (response.ok && response.headers.get('content-type') === 'application/pdf') return response.blob();
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw Object.assign(new Error(data.code), {
@@ -101,6 +110,7 @@ function setLogo(value) {
 }
 
 function fillProfile(profile) {
+  savedProfile = profile;
   $('nombre').value = profile?.nombre ?? '';
   $('matricula').value = profile?.matricula ?? '';
   $('whatsapp').value = profile?.whatsapp ? `+${profile.whatsapp}` : '';
@@ -125,15 +135,17 @@ async function route(notice = '') {
   const current = routeCount;
   const isCurrent = () => inside && current === routeCount;
   notify();
+  const hash = location.hash.slice(1);
+  const section = sections.find(({ pattern }) => pattern.test(hash)) ?? properties;
   try {
-    if (location.hash === '#perfil') show('profile');
-    else await properties.open(location.hash.slice(1), isCurrent);
+    if (hash === 'perfil') show('profile');
+    else await section.open(hash, isCurrent);
     if (!isCurrent()) return;
     window.scrollTo(0, 0);
     notify(notice);
   } catch (error) {
     if (!isCurrent()) return;
-    show('list');
+    show(section.home);
     const problem = error.friendly ?? AUTH_ERRORS[error.code] ?? 'Algo falló. Probá de nuevo.';
     notify(`${notice} ${problem}`.trim(), true);
   }
@@ -267,7 +279,10 @@ $('profile-form').addEventListener('submit', (event) => {
   });
 });
 
-const properties = setupProperties({ api, run, show, go });
+const tools = { api, run, show, go, getSession: () => ({ profile: savedProfile, userId: auth.currentUser.uid }) };
+const properties = setupProperties(tools);
+// Gana la primera que coincide con la dirección.
+const sections = [setupShare(tools), setupContacts(tools), setupZones(tools), properties];
 window.addEventListener('hashchange', () => route());
 
 try {
@@ -282,11 +297,12 @@ try {
       enter();
       return;
     }
-    // Al salir no queda nada del perfil ni la contraseña en la pantalla.
-    inside = false;
-    fillProfile(null);
-    properties.reset();
-    history.replaceState(null, '', location.pathname);
+    // Al salir se recarga: no queda ningún dato del broker en la pantalla.
+    if (inside) {
+      history.replaceState(null, '', location.pathname);
+      location.reload();
+      return;
+    }
     $('login-form').reset();
     setMode(false);
     show('login');

@@ -12,7 +12,9 @@
   <main>
     <nav id="nav" aria-label="Secciones" hidden>
       <a id="nav-list" href="#propiedades">Propiedades</a>
-      <a id="nav-profile" href="#perfil">Mi perfil</a>
+      <a id="nav-contacts" href="#contactos">Contactos</a>
+      <a id="nav-zones" href="#zonas">Zonas</a>
+      <a id="nav-profile" href="#perfil">Perfil</a>
       <button type="button" class="link" data-logout>Salir</button>
     </nav>
 
@@ -93,6 +95,7 @@
 
     <section id="view-property" hidden>
       <h1 id="property-title">Nueva propiedad</h1>
+      <a id="property-share" class="button secondary" hidden>Página, textos e informe</a>
       <form id="property-form" novalidate>
         <label for="direccion">Dirección</label>
         <input id="direccion" maxlength="150" autocomplete="off" aria-describedby="error-direccion">
@@ -166,6 +169,168 @@
         <a class="button secondary" href="#propiedades">Volver sin guardar</a>
         <button type="button" id="property-delete" class="link danger" hidden>Borrar propiedad</button>
       </form>
+    </section>
+
+    <section id="view-share" hidden>
+      <h1 id="share-title"></h1>
+      <a id="share-edit">Editar propiedad</a>
+
+      <h2>Página para compradores</h2>
+      <p id="page-paused">La propiedad está pausada, así que su página no se ve.</p>
+      <div id="page-live" class="actions">
+        <a id="page-open" target="_blank" rel="noopener">Ver página</a>
+        <button type="button" id="page-copy" class="link">Copiar enlace</button>
+      </div>
+
+      <h2>Textos para copiar</h2>
+      <p class="muted">Son borradores: revisalos y cambiá lo que quieras antes de mandar.</p>
+      <label for="text-portal">Aviso para portales</label>
+      <textarea id="text-portal" rows="8"></textarea>
+      <button type="button" id="text-portal-copy" class="secondary">Copiar aviso</button>
+      <label for="text-buyer">Mensaje para un comprador</label>
+      <textarea id="text-buyer" rows="8"></textarea>
+      <div class="pair">
+        <button type="button" id="text-buyer-copy" class="secondary">Copiar</button>
+        <button type="button" id="text-buyer-send">Abrir WhatsApp</button>
+      </div>
+      <label for="text-visit">Después de una visita</label>
+      <textarea id="text-visit" rows="5"></textarea>
+      <div class="pair">
+        <button type="button" id="text-visit-copy" class="secondary">Copiar</button>
+        <button type="button" id="text-visit-send">Abrir WhatsApp</button>
+      </div>
+
+      <h2>Informe semanal para el dueño</h2>
+      <form id="report-form" novalidate>
+        <label for="report-contactId">Dueño (opcional)</label>
+        <select id="report-contactId" aria-describedby="error-report-contactId"></select>
+        <p class="error" id="error-report-contactId"></p>
+        <div class="pair">
+          <div>
+            <label for="report-desde">Desde</label>
+            <input id="report-desde" aria-describedby="error-report-desde" type="date">
+            <p class="error" id="error-report-desde"></p>
+          </div>
+          <div>
+            <label for="report-hasta">Hasta</label>
+            <input id="report-hasta" aria-describedby="error-report-hasta" type="date">
+            <p class="error" id="error-report-hasta"></p>
+          </div>
+        </div>
+        <div class="pair">
+          <div>
+            <label for="report-consultas">Consultas</label>
+            <input id="report-consultas" aria-describedby="error-report-consultas" inputmode="numeric">
+            <p class="error" id="error-report-consultas"></p>
+          </div>
+          <div>
+            <label for="report-visitas">Visitas</label>
+            <input id="report-visitas" aria-describedby="error-report-visitas" inputmode="numeric">
+            <p class="error" id="error-report-visitas"></p>
+          </div>
+        </div>
+        <label for="report-comentarios">Qué dijeron los interesados (opcional)</label>
+        <textarea id="report-comentarios" aria-describedby="error-report-comentarios" rows="4" maxlength="3000"></textarea>
+        <p class="error" id="error-report-comentarios"></p>
+        <label for="report-proximosPasos">Próximos pasos (opcional)</label>
+        <textarea id="report-proximosPasos" aria-describedby="error-report-proximosPasos" rows="3" maxlength="3000"></textarea>
+        <p class="error" id="error-report-proximosPasos"></p>
+        <button type="submit" id="report-save">Armar PDF</button>
+      </form>
+      <div id="report-pdf"></div>
+      <div id="report-previous" hidden>
+        <h2>Informes anteriores</h2>
+        <ul id="report-list" class="rows"></ul>
+      </div>
+    </section>
+
+    <section id="view-contacts" hidden>
+      <h1>Contactos</h1>
+      <a class="button" href="#contacto/nuevo">Agregar contacto</a>
+      <label for="contact-filter">Mostrar</label>
+      <select id="contact-filter"></select>
+      <p id="contact-empty" class="muted" hidden>No hay contactos para mostrar.</p>
+      <ul id="contact-list" class="cards"></ul>
+    </section>
+
+    <section id="view-contact" hidden>
+      <h1 id="contact-title">Nuevo contacto</h1>
+      <a id="contact-search" class="button secondary" hidden>Armar página de búsqueda</a>
+      <a id="contact-chat" class="button secondary" target="_blank" rel="noopener" hidden>Abrir WhatsApp</a>
+      <form id="contact-form" novalidate>
+        <label for="contact-nombre">Nombre</label>
+        <input id="contact-nombre" aria-describedby="error-contact-nombre" maxlength="100" autocomplete="off">
+        <p class="error" id="error-contact-nombre"></p>
+        <label for="contact-tipo">Tipo</label>
+        <select id="contact-tipo" aria-describedby="error-contact-tipo"></select>
+        <p class="error" id="error-contact-tipo"></p>
+        <label for="contact-whatsapp">WhatsApp (opcional)</label>
+        <input id="contact-whatsapp" aria-describedby="error-contact-whatsapp" type="tel" autocomplete="off" placeholder="221 555-1234">
+        <p class="error" id="error-contact-whatsapp"></p>
+        <label for="contact-ultimoContacto">Último contacto (opcional)</label>
+        <input id="contact-ultimoContacto" aria-describedby="error-contact-ultimoContacto" type="date">
+        <p class="error" id="error-contact-ultimoContacto"></p>
+        <button type="button" id="contact-today" class="link">Hablamos hoy</button>
+        <label for="contact-notas">Notas (opcional)</label>
+        <textarea id="contact-notas" aria-describedby="error-contact-notas" rows="5" maxlength="5000"></textarea>
+        <p class="error" id="error-contact-notas"></p>
+        <button type="submit" id="contact-save">Guardar</button>
+        <a class="button secondary" href="#contactos">Volver sin guardar</a>
+        <button type="button" id="contact-delete" class="link danger" hidden>Borrar contacto</button>
+      </form>
+    </section>
+
+    <section id="view-search" hidden>
+      <h1 id="search-title"></h1>
+      <a id="search-back">Volver al contacto</a>
+      <div id="search-previous" hidden>
+        <h2>Páginas armadas</h2>
+        <ul id="search-list" class="rows"></ul>
+      </div>
+      <h2>Armar una página nueva</h2>
+      <p id="search-few" class="muted" hidden>Necesitás al menos 3 propiedades disponibles.</p>
+      <form id="search-form" novalidate>
+        <p id="search-count" role="status"></p>
+        <div id="search-properties" role="group" aria-label="Propiedades disponibles"></div>
+        <button type="submit" id="search-save">Crear página</button>
+      </form>
+    </section>
+
+    <section id="view-zones" hidden>
+      <h1>Zonas y precios</h1>
+      <a class="button" href="#zona/nueva">Agregar zona</a>
+      <p id="zone-empty" class="muted" hidden>Cargá los precios de una zona para usar la calculadora y armar el informe mensual.</p>
+      <ul id="zone-list" class="cards"></ul>
+      <div id="calculator" hidden>
+        <h2>Calculadora «¿Cuánto vale tu casa?»</h2>
+        <p class="muted">Mandá este enlace a dueños. Quien la completa aparece en tus contactos.</p>
+        <div class="actions">
+          <a id="calculator-open" target="_blank" rel="noopener">Ver calculadora</a>
+          <button type="button" id="calculator-copy" class="link">Copiar enlace</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-zone" hidden>
+      <h1 id="zone-title">Nueva zona</h1>
+      <form id="zone-form" novalidate>
+        <label for="zone-zona">Zona</label>
+        <input id="zone-zona" aria-describedby="error-zone-zona" maxlength="60" autocomplete="off">
+        <p class="error" id="error-zone-zona"></p>
+        <h2>Precio publicado por m², en dólares</h2>
+        <p class="muted">Completá solo los tipos que conozcas.</p>
+        <div id="zone-precios"></div>
+        <p class="error" id="error-zone-precios" role="alert"></p>
+        <button type="submit" id="zone-save">Guardar</button>
+        <a class="button secondary" href="#zonas">Volver sin guardar</a>
+      </form>
+      <div id="zone-saved" hidden>
+        <h2>Informe del mes</h2>
+        <p class="muted">Usa los precios guardados y tus propiedades disponibles en la zona.</p>
+        <button type="button" id="zone-report" class="secondary">Armar PDF</button>
+        <div id="zone-pdf"></div>
+        <button type="button" id="zone-delete" class="link danger">Borrar zona</button>
+      </div>
     </section>
 
     <p id="notice" role="alert"></p>
