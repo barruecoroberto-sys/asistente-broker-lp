@@ -23,16 +23,16 @@ Orden: F1 → F2 → F3 → F5 → F4 → F6 → F7 → F8 → F9. Una por sesi�
   - Tipo: casa, departamento, PH, terreno, local, oficina, otro. Operación: venta, alquiler. Estado: disponible, reservada, cerrada, pausada.
 - ~~**F3. Página pública**~~ ✅ de la propiedad con botón wa.me.
   - Definido: dirección `/p/{broker}/{propiedad}`, con la marca del broker; una propiedad pausada no se ve; reservada o cerrada se ve con ese cartel.
-- **F5. Contactos** (programada; falta probarla desde el celu): compradores y dueños, notas, último contacto.
-- **F4. Página de búsqueda** para un comprador (contacto de F5 + 3 a 8 propiedades) (programada; falta probarla desde el celu).
+- ~~**F5. Contactos**~~ ✅: compradores y dueños, notas, último contacto.
+- ~~**F4. Página de búsqueda**~~ ✅ para un comprador (contacto de F5 + 3 a 8 propiedades).
   - Definido: dirección `/b/{broker}/{busqueda}`; muestra solo el nombre de pila; se eligen propiedades disponibles.
-- **F6. Borradores** (programada; falta probarla desde el celu) de avisos para portales y de mensajes; el broker copia.
+- ~~**F6. Borradores**~~ ✅ de avisos para portales y de mensajes; el broker copia.
   - Definido: se arman con plantillas y los datos cargados, sin IA.
-- **F7. Calculadora "¿Cuánto vale tu casa?"** con rangos cargados a mano; el contacto va a F5 (programada; falta probarla desde el celu).
+- ~~**F7. Calculadora "¿Cuánto vale tu casa?"**~~ ✅ con rangos cargados a mano; el contacto va a F5.
   - Definido: dirección `/valor/{broker}`; rangos en USD por m² por zona y tipo; si el WhatsApp ya estaba, suma la nota al mismo contacto.
-- **F8. Informe semanal** PDF para el dueño (programada; falta probarla desde el celu).
+- ~~**F8. Informe semanal**~~ ✅ PDF para el dueño.
   - Definido: el broker carga a mano consultas, visitas, comentarios y próximos pasos.
-- **F9. Informe de zona** mensual PDF, "precios publicados, no es una tasación" (programada; falta probarla desde el celu).
+- ~~**F9. Informe de zona**~~ ✅ mensual PDF, "precios publicados, no es una tasación".
   - Definido: usa los rangos de F7 y las propiedades disponibles del broker en la zona.
 
 ### Extra pedido por el usuario
