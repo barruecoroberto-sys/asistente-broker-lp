@@ -1,7 +1,7 @@
 # SPEC: Asistente para Broker Inmobiliario — La Plata
 
 ## Qué es
-App web para celular que se les vende a brokers inmobiliarios de La Plata para que la usen ellos. Cada broker carga propiedades y clientes y saca páginas, textos e informes con su marca para mandar por WhatsApp. El broker revisa y manda él; nada sale solo. Cada uno ve solo lo suyo.
+**Broker-app**: app web para celular que se les vende a brokers inmobiliarios de La Plata para que la usen ellos. Cada broker carga propiedades y clientes y saca páginas, textos e informes con su marca para mandar por WhatsApp. El broker revisa y manda él; nada sale solo. Cada uno ve solo lo suyo.
 
 ## Stack
 - Hosting: Netlify.
