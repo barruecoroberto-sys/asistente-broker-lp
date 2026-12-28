@@ -158,7 +158,8 @@
         <p class="error" id="error-descripcion"></p>
 
         <label for="fotos">Fotos (hasta 15)</label>
-        <input id="fotos" type="file" accept="image/*" multiple aria-describedby="error-fotos">
+        <p class="muted" id="fotos-ayuda">Para elegir varias juntas, mantené apretada la primera y tocá las demás.</p>
+        <input id="fotos" type="file" accept="image/*" multiple aria-describedby="fotos-ayuda error-fotos">
         <p class="error" id="error-fotos" role="status"></p>
         <ul id="photo-list"></ul>
 
