@@ -29,3 +29,8 @@ input, select { width: 100%; min-height: 2.75rem; margin-top: .25rem; padding: .
 .error { color: #a32020; }
 .small { margin-top: 1rem; color: #5a6972; font-size: .9375rem; }
 .trap { position: absolute; left: -100rem; }
+
+/* Los botones responden al dedo. */
+.cta, .cards a { -webkit-tap-highlight-color: transparent; transition: transform .1s, filter .1s; }
+.cta:active, .cards a:active { transform: scale(.97); filter: brightness(.88); }
+@media (prefers-reduced-motion: reduce) { .cta:active, .cards a:active { transition: none; transform: none; } }

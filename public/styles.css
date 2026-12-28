@@ -97,3 +97,8 @@ section > a:not(.button), .actions a { display: inline-flex; align-items: center
 .range { display: grid; grid-template-columns: 7.5rem 1fr 1fr; align-items: center; gap: .5rem; margin-top: .5rem; }
 .range input { min-width: 0; margin: 0; }
 [readonly] { background: #e9edef; }
+
+/* Los botones responden al dedo. */
+button, .button, nav a, .cards a, #property-list a { -webkit-tap-highlight-color: transparent; transition: transform .1s, filter .1s; }
+button:active:not(:disabled), .button:active, nav a:active, .cards a:active, #property-list a:active { transform: scale(.97); filter: brightness(.88); }
+@media (prefers-reduced-motion: reduce) { button:active:not(:disabled), .button:active, nav a:active, .cards a:active, #property-list a:active { transition: none; transform: none; } }

@@ -44,6 +44,8 @@ const AUTH_ERRORS = {
 };
 
 function notify(message = '', bad = false) {
+  // Vibración cortita al confirmar algo. En iPhone no existe y no pasa nada.
+  if (message && !bad) navigator.vibrate?.(30);
   $('notice').textContent = message;
   $('notice').classList.toggle('bad', bad);
 }
