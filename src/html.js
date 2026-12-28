@@ -44,7 +44,7 @@ export function pageResponse(profile, { title, description = '', image, index = 
 <body style="--main:${main};--on-main:${textOn(main)};--second:${second}">
   ${profile && html`<header>
     ${profile.logo && html`<img src="${profile.logo}" alt="">`}
-    <p><strong>${profile.nombre}</strong><br>Matrícula ${profile.matricula}</p>
+    <p><strong>${profile.nombre}</strong></p>
   </header>`}
   <main>${body}</main>
 </body>

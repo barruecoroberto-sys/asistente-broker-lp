@@ -9,7 +9,7 @@ export function portalAd(property, profile) {
     `${formatPrice(property)}\n${property.direccion}, ${property.barrio}`,
     details(property).join(' | '),
     property.descripcion,
-    `${profile.nombre}\nMatrícula ${profile.matricula}\nWhatsApp +${profile.whatsapp}`,
+    `${profile.nombre}\nWhatsApp +${profile.whatsapp}`,
   );
 }
 

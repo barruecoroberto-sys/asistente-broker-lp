@@ -29,7 +29,7 @@ async function signUp(email) {
     { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: 'secreta1', returnSecureToken: true }) },
   );
   await getFirestore().collection('users').doc(uid).set({
-    nombre: `Inmobiliaria <b>${email[0]}</b>`, matricula: '1234', logo: '', whatsapp: '5492215551234', zonas: [], colores: { principal: '#1f4e5f', secundario: '#d98e32' },
+    nombre: `Inmobiliaria <b>${email[0]}</b>`, logo: '', whatsapp: '5492215551234', zonas: [], colores: { principal: '#1f4e5f', secundario: '#d98e32' },
   });
   return { uid, token: (await response.json()).idToken };
 }

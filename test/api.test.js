@@ -33,7 +33,7 @@ async function call(method, token, payload) {
 }
 
 const perfil = {
-  nombre: 'Broker Uno', matricula: '1234', whatsapp: '221 555-1234', logo: '',
+  nombre: 'Broker Uno', whatsapp: '221 555-1234', logo: '',
   colores: { principal: '#112233', secundario: '#445566' }, zonas: ['City Bell'],
 };
 

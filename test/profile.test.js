@@ -4,7 +4,6 @@ import { MAX_LOGO_CHARS, normalizeWhatsapp, validateProfile } from '../src/profi
 
 const valid = {
   nombre: ' Broker Demo ',
-  matricula: '1234',
   whatsapp: '221 555-1234',
   logo: 'data:image/png;base64,iVBORw0KGgo=',
   colores: { principal: '#112233', secundario: '#AABBCC' },
@@ -34,8 +33,8 @@ test('perfil válido: limpia textos y guarda solo los campos del SPEC', () => {
   });
 });
 
-test('nombre, matrícula y WhatsApp son obligatorios; logo y zonas no', () => {
-  assert.deepEqual(Object.keys(validateProfile({ colores: valid.colores }).errors), ['nombre', 'matricula', 'whatsapp']);
+test('nombre y WhatsApp son obligatorios; logo y zonas no', () => {
+  assert.deepEqual(Object.keys(validateProfile({ colores: valid.colores }).errors), ['nombre', 'whatsapp']);
   assert.ok(validateProfile({ ...valid, logo: '', zonas: [] }).profile);
 });
 

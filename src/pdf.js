@@ -103,7 +103,7 @@ export async function createPdf(profile, { title, subtitle, footer }) {
       y -= 10;
     },
     async finish() {
-      const sign = `${profile.nombre} | Matrícula ${profile.matricula} | WhatsApp +${profile.whatsapp}`;
+      const sign = `${profile.nombre} | WhatsApp +${profile.whatsapp}`;
       const pages = pdf.getPages();
       pages.forEach((sheet, index) => {
         const lines = [...wrap(footer ?? '', bold, 9, width), ...wrap(sign, regular, 9, width - 40)].filter(Boolean);

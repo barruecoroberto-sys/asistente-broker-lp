@@ -27,10 +27,6 @@ export function validateProfile(body) {
   if (!nombre) errors.nombre = 'Escribí tu nombre.';
   else if (nombre.length > 100) errors.nombre = 'Usá hasta 100 letras.';
 
-  const matricula = text(input.matricula);
-  if (!matricula) errors.matricula = 'Escribí tu matrícula.';
-  else if (matricula.length > 50) errors.matricula = 'Usá hasta 50 caracteres.';
-
   const whatsapp = normalizeWhatsapp(input.whatsapp);
   if (!whatsapp) errors.whatsapp = 'Escribí un celular con característica, por ejemplo 221 555-1234.';
 
@@ -59,5 +55,5 @@ export function validateProfile(body) {
   }
 
   if (Object.keys(errors).length) return { errors };
-  return { profile: { nombre, matricula, logo, colores, whatsapp, zonas } };
+  return { profile: { nombre, logo, colores, whatsapp, zonas } };
 }

@@ -18,7 +18,7 @@ const SECTIONS = {
   zones: 'nav-zones', zone: 'nav-zones', profile: 'nav-profile',
 };
 const VIEWS = ['login', 'verify', 'blocked', ...Object.keys(SECTIONS)];
-const FIELDS = ['nombre', 'matricula', 'whatsapp', 'logo', 'colores', 'zonas'];
+const FIELDS = ['nombre', 'whatsapp', 'logo', 'colores', 'zonas'];
 const DEFAULT_COLORS = { principal: '#1f4e5f', secundario: '#d98e32' };
 const MAX_LOGO_CHARS = 300_000;
 
@@ -112,7 +112,6 @@ function setLogo(value) {
 function fillProfile(profile) {
   savedProfile = profile;
   $('nombre').value = profile?.nombre ?? '';
-  $('matricula').value = profile?.matricula ?? '';
   $('whatsapp').value = profile?.whatsapp ? `+${profile.whatsapp}` : '';
   $('color-principal').value = profile?.colores?.principal ?? DEFAULT_COLORS.principal;
   $('color-secundario').value = profile?.colores?.secundario ?? DEFAULT_COLORS.secundario;
@@ -264,7 +263,6 @@ $('profile-form').addEventListener('submit', (event) => {
     try {
       const { profile } = await api('PUT', '/api/profile', {
         nombre: $('nombre').value,
-        matricula: $('matricula').value,
         whatsapp: $('whatsapp').value,
         logo,
         colores: { principal: $('color-principal').value, secundario: $('color-secundario').value },
