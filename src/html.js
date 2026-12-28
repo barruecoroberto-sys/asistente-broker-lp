@@ -39,6 +39,7 @@ export function pageResponse(profile, { title, description = '', image, index = 
   ${image && html`<meta property="og:image" content="${image}">`}
   ${!index && html`<meta name="robots" content="noindex">`}
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="/public.css">
 </head>
 <body style="--main:${main};--on-main:${textOn(main)};--second:${second}">
@@ -57,7 +58,7 @@ export function pageResponse(profile, { title, description = '', image, index = 
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'Content-Security-Policy': "default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+      'Content-Security-Policy': "default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
     },
   });
 }

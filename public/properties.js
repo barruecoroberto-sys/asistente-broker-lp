@@ -42,7 +42,7 @@ export function setupProperties({ api, run, show, go }) {
           'span', {},
           element('strong', { textContent: property.direccion }),
           element('span', { textContent: `${TIPOS[property.tipo]} en ${OPERACIONES[property.operacion].toLowerCase()}, ${property.barrio}` }),
-          element('span', { textContent: formatPrice(property) }),
+          element('span', { className: 'price', textContent: formatPrice(property) }),
           element('span', { className: `estado ${property.estado}`, textContent: ESTADOS[property.estado] }),
         ),
       ));

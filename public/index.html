@@ -8,6 +8,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icons/icono-192.png">
   <link rel="apple-touch-icon" href="/icons/icono-180.png">
+  <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/app.js"></script>
 </head>
@@ -24,7 +25,10 @@
     <p id="status" role="status">Cargando…</p>
 
     <section id="view-login" hidden>
-      <h1>Broker-app</h1>
+      <div class="brand">
+        <img src="/icons/icono-192.png" alt="">
+        <h1>Broker-app</h1>
+      </div>
       <button type="button" id="google" class="secondary">Entrar con Google</button>
       <p class="divider">o con tu mail</p>
       <form id="login-form">
@@ -116,7 +120,7 @@
           </div>
         </div>
 
-        <div class="pair price">
+        <div class="pair amount">
           <div>
             <label for="moneda">Moneda</label>
             <select id="moneda"></select>

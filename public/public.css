@@ -1,14 +1,16 @@
 * { box-sizing: border-box; }
-body { margin: 0; background: #fff; color: #1c2b33; font: 1.0625rem/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }
+body { margin: 0; background: #fff; color: #1c2b33; font: 500 1.0625rem/1.5 Manrope, system-ui, sans-serif; overflow-wrap: anywhere; }
 header { display: flex; align-items: center; gap: 1rem; padding: .75rem 1rem; background: var(--main); color: var(--on-main); }
 header img { max-width: 5rem; max-height: 3.5rem; padding: .25rem; border-radius: .25rem; background: #fff; }
 header p { margin: 0; line-height: 1.3; }
+h1, h2, .price { font-family: Sora, system-ui, sans-serif; font-weight: 700; letter-spacing: -.02em; }
+strong { font-weight: 700; }
 main { max-width: 40rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
-h1 { margin: 1rem 0 .5rem; font-size: 1.625rem; line-height: 1.2; }
+h1 { margin: 1rem 0 .5rem; font-size: 1.75rem; line-height: 1.2; }
 h2 { margin: 1.5rem 0 .25rem; font-size: 1.125rem; }
 p { margin: .25rem 0; }
 ul { margin: 0; padding: 0; list-style: none; }
-.price { font-size: 1.5rem; font-weight: 700; }
+.price { font-size: 1.5rem; }
 .status { display: inline-block; margin: .75rem 0 0; padding: .125rem .75rem; border: 2px solid var(--second); border-radius: 1rem; font-weight: 600; }
 .gallery { display: flex; gap: .5rem; margin: -1rem -1rem 0; overflow-x: auto; scroll-snap-type: x mandatory; }
 .gallery li { flex: 0 0 100%; scroll-snap-align: center; }
