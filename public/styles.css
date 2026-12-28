@@ -1,0 +1,53 @@
+:root {
+  color-scheme: light;
+  --ink: #1c2b33;
+  --muted: #5a6972;
+  --line: #83919a;
+  --accent: #1f4e5f;
+  --error: #a32020;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: #f5f7f8;
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+main { max-width: 30rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+h1 { margin: 0 0 1rem; font-size: 1.5rem; line-height: 1.2; }
+header { display: flex; justify-content: space-between; align-items: baseline; }
+header .link { width: auto; margin: 0; }
+label, legend { display: block; margin-top: 1rem; font-weight: 600; }
+input, textarea, button { width: 100%; min-height: 2.75rem; font: inherit; border-radius: .5rem; }
+input, textarea {
+  margin-top: .25rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: inherit;
+}
+[aria-invalid="true"] { border-color: var(--error); }
+input[type="color"] { padding: .25rem; }
+fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; margin: 1rem 0 0; padding: 0; border: 0; }
+fieldset label { margin-top: .25rem; font-weight: 400; }
+legend { margin: 0; padding: 0; }
+button {
+  margin-top: 1.25rem;
+  padding: .6rem 1rem;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.secondary { background: #fff; color: var(--accent); }
+button.link { margin-top: .5rem; border-color: transparent; background: none; color: var(--accent); text-decoration: underline; }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 3px solid #d98e32; outline-offset: 2px; }
+.divider { margin: 1.25rem 0 0; text-align: center; color: var(--muted); }
+.error { margin: .25rem 0 0; color: var(--error); }
+.error:empty, #notice:empty { display: none; }
+#notice { margin-top: 1.25rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: .5rem; background: #fff; }
+#notice.bad { border-color: var(--error); color: var(--error); }
+#logo-preview { display: block; max-width: 10rem; max-height: 10rem; margin-top: .5rem; }
